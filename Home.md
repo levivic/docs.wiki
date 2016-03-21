@@ -43,6 +43,22 @@ In order for OpenShift Origin to work you must generate Docker images of core co
 
  ii) Modify dockerfiles and scripts, following the patch file attachment 22366
 
+a) The scripts need to be modified: 
+
+     $GOPATH/src/github.com/openshift/origin/hack/build-images.sh
+     $GOPATH/src/github.com/openshift/origin/hack/common.sh
+     $GOPATH/src/github.com/openshift/origin/hack/extract-release.sh
+     $GOPATH/src/github.com/openshift/origin/images/router/haproxy/reload-haproxy
+
+b) The docker files need to be changed: 
+
+     $GOPATH/src/github.com/openshift/origin/images/base/Dockerfile
+     $GOPATH/src/github.com/openshift/origin/images/builder/docker/custom-docker-builder/Dockerfile
+     $GOPATH/src/github.com/openshift/origin/images/openvswitch/Dockerfile
+     $GOPATH/src/github.com/openshift/origin/images/release/Dockerfile
+     $GOPATH/src/github.com/openshift/origin/images/router/haproxy-base/Dockerfile
+     $GOPATH/src/github.com/openshift/origin/images/router/haproxy/Dockerfile
+
  iii) Copy your pre-built go folder in to $GOPATH/src/github.com/openshift/origin/images/release
 
  iv) Build images and release
