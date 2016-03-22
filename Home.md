@@ -177,7 +177,24 @@ In order for OpenShift Origin to work you must generate Docker images of core co
         +  /usr/local/sbin/haproxy -f $config_file -p $pid_file
          fi
         ```
-   2. The docker files need to be changed: 
+    * `images/router/haproxy/conf/haproxy-config.template`,
+        ```diff
+        @@ -39,9 +39,11 @@ defaults
+           timeout tunnel 1h
+         
+         {{ if (gt .StatsPort 0) }}
+        -listen stats :{{.StatsPort}}
+        +listen stats
+        +    bind :{{.StatsPort}}
+         {{ else }}
+        -listen stats :1936
+        +listen stats
+        +    bind :1936
+         {{ end }}
+             mode http
+             # Health check monitoring uri.
+        ```
+  2. The docker files need to be changed: 
     * `images/base/Dockerfile`,
         ```diff
         @@ -4,14 +4,7 @@
@@ -242,8 +259,95 @@ In order for OpenShift Origin to work you must generate Docker images of core co
         ```
     * `images/openvswitch/Dockerfile`,
         ```diff
+        @@ -4,18 +4,16 @@
+         # The standard name for this image is openshift/openvswitch
+         #
+         
+        -FROM centos:centos7
+        +FROM rhel7
+         
+        -MAINTAINER Scott Dodson <sdodson@redhat.com>
+        +RUN yum install -y wget tar make gcc openssl python perl && yum clean all
+         
+        -ADD https://copr.fedoraproject.org/coprs/maxamillion/origin-next/repo/epel-7/maxamillion-origin-next-epel-7.repo /etc/yum.repos.d/
+        +# Install openvswitch from the source
+        +RUN mkdir openvswitch && cd ./openvswitch
+        +RUN wget http://openvswitch.org/releases/openvswitch-2.4.0.tar.gz
+        +RUN tar -xvf openvswitch-2.4.0.tar.gz
+        +RUN cd openvswitch-2.4.0/ && ./configure && make && make install
+         
+        -# TODO: systemd update from centos 7.1 -> 7.2 is broken, remove this once 7.2
+        -# base images land
+        -RUN yum swap -y -- remove systemd-container\* -- install systemd systemd-libs
+        -
+        -RUN yum install -y openvswitch \
+        -    && yum clean all
+         
+         ADD  scripts/* /usr/local/bin/
+         RUN chmod +x /usr/local/bin/*
         ```
-
+    * `images/release/Dockerfile`,
+        ```diff
+        @@ -6,8 +6,12 @@
+         #
+         FROM openshift/origin-base
+         
+        -RUN yum install -y zip hg golang golang-pkg-darwin-amd64 golang-pkg-windows-amd64 golang-pkg-linux-386 && yum clean all
+        +RUN yum install --nogpgcheck -y gcc-c++ gcc glibc-devel make curl zip hg && yum clean all
+         
+        +ADD go/ /usr/local/go/
+        +ENV GOROOT /usr/local/go
+        +ENV PATH $PATH:/usr/local/go/bin/
+        + 
+         ENV GOPATH /go
+         
+         # work around 64MB tmpfs size
+        @@ -24,8 +28,6 @@ WORKDIR /go/src/github.com/openshift/origin
+         
+         # (set an explicit GOARM of 5 for maximum compatibility)
+         ENV GOARM 5
+        -ENV PATH $PATH:$GOROOT/bin:$GOPATH/bin
+        -
+         ENV OS_VERSION_FILE /go/src/github.com/openshift/origin/os-version-defs
+         
+         # Allows building Origin sources mounted using volume
+        ```
+    * `images/router/haproxy-base/Dockerfile`,
+        ```diff
+        @@ -11,9 +11,28 @@ FROM openshift/origin-base
+         #       this is temporary and should be removed when the container is switch to an empty-dir
+         #       with gid support.
+         #
+        -RUN yum -y install haproxy && \
+        +RUN yum install --nogpgcheck -y git java-1.8.0-openjdk gcc-c++ tar openssl openssl-devel pcre pcre-devel make
+        +RUN yum clean all
+        +
+        +# Clone the source code of HAProxy from github
+        +RUN git clone http://git.haproxy.org/git/haproxy-1.6.git
+        +
+        +# Build and install Node.js
+        +RUN cd haproxy-1.6/ && make TARGET=linux26 USE_OPENSSL=1 && make install
+        +
+        +RUN \
+             mkdir -p /var/lib/containers/router/{certs,cacerts} && \
+             mkdir -p /var/lib/haproxy/{conf,run,bin,log} && \
+        +    #touch /var/lib/haproxy/conf/{{os_http_be,os_edge_http_be,os_tcp_be,os_sni_passthrough,os_reencrypt}.map,haproxy.config} && \
+             touch /var/lib/haproxy/conf/{{os_http_be,os_edge_http_be,os_tcp_be,os_sni_passthrough,os_reencrypt,os_edge_http_expose,os_edge_http_redirect}.map,haproxy.config} && \
+             chmod -R 777 /var && \
+             yum clean all
+        ```
+    * `images/router/haproxy/Dockerfile`,
+        ```diff
+        @@ -17,7 +17,7 @@ ADD bin/openshift /usr/bin/openshift
+         #
+         RUN ln -s /usr/bin/openshift /usr/bin/openshift-router && \
+             chmod -R 777 /var && \
+        -    setcap 'cap_net_bind_service=ep' /usr/sbin/haproxy
+        +    setcap 'cap_net_bind_service=ep' /usr/local/sbin/haproxy
+         WORKDIR /var/lib/haproxy/conf
+         
+         EXPOSE 80
+        ```
 
 
 
