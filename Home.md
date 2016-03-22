@@ -88,13 +88,13 @@ e) Run hack/build-images.sh to create origin-metrics images
 
     TEST_KUBE=1 hack/test-go.sh
 
-Note: there is one failing test case, but also appears on x86
+Note: there is one failing test case regarding the oidc token, but this is not specific to s390x. 
 
 ### Step 7: Run Integration tests
 
     hack/test-integration.sh
 
-Note: there could be some errors happening regarding to token and router services. The token issue is because of the token generation latency, which can be avoided by manually inserting sleeping function. The router issues is believed to be a bug, which is fixed in the newer version of OpenShift (v1.1.4).
+Note: there could be some errors happening regarding to token and router services. The token issue is because of the token generation latency, which can be avoided by manually inserting sleeping function. The router issues is believed to be fixed in the newer version of OpenShift (v1.1.4).
     
 ## Reference
 https://github.com/openshift/origin
