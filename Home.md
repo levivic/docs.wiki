@@ -54,6 +54,7 @@ b) The docker files need to be changed:
 
      $GOPATH/src/github.com/openshift/origin/images/base/Dockerfile
      $GOPATH/src/github.com/openshift/origin/images/builder/docker/custom-docker-builder/Dockerfile
+     $GOPATH/src/github.com/openshift/origin/images/node/Dockerfile
      $GOPATH/src/github.com/openshift/origin/images/openvswitch/Dockerfile
      $GOPATH/src/github.com/openshift/origin/images/release/Dockerfile
      $GOPATH/src/github.com/openshift/origin/images/router/haproxy-base/Dockerfile
