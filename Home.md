@@ -287,6 +287,7 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
     * `images/release/Dockerfile`, add scripts for go installation on s390x. 
 
 	__Note:__ We copy the compiled go directory to the image directly. 
+
         ```diff
         @@ -6,8 +6,12 @@
          #
