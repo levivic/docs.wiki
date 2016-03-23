@@ -377,7 +377,7 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
     ```
     cp ./Godeps/_workspace/src/github.com/boltdb/bolt/bolt_amd64.go ./Godeps/_workspace/src/github.com/boltdb/bolt/bolt_s390x.go
     ```
-e) Run hack/build-images.sh to create origin-metrics images
+  5. Run `hack/build-images.sh` to create origin-metrics images
 
   
 ### Optional: Run Unit tests
