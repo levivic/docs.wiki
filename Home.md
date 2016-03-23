@@ -284,7 +284,9 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
          ADD  scripts/* /usr/local/bin/
          RUN chmod +x /usr/local/bin/*
         ```
-    * `images/release/Dockerfile`, add scripts for go installation on s390x. Note that we copy the compiled go directory to the image directly. 
+    * `images/release/Dockerfile`, add scripts for go installation on s390x. 
+
+	__Note:__ We copy the compiled go directory to the image directly. 
         ```diff
         @@ -6,8 +6,12 @@
          #
@@ -357,9 +359,11 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
          EXPOSE 80
         ```
 
-3. Copy your pre-built go folder in to `$GOPATH/src/github.com/openshift/origin/images/release`
+3. Copy your pre-built go folder in to `$GOPATH/src/github.com/openshift/origin/images/release`.
 
-4. Build images and release. Note that if you want to build your own release, you have to git commit all changes back to your git server so that no dirty version remains
+4. Build images and release. 
+ 
+    __Note:__ If you want to build your own release, you have to git commit all changes back to your git server so that no dirty version remains.
     ```
     cd $GOPATH/src/github.com/openshift/origin/
     hack/build-base-images.sh
@@ -384,13 +388,13 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
 
     TEST_KUBE=1 hack/test-go.sh
 
-Note: there is one failing test case regarding the oidc token, but this is not specific to s390x. 
+__Note:__ There is one failing test case regarding the oidc token, but this is not specific to s390x. 
 
 ### Optional: Run Integration tests
 
     hack/test-integration.sh
 
-Note: there could be some errors happening regarding to token and router services. The token issue is because of the token generation latency which can be avoided by manually inserting sleeping function. The router issues is believed to be fixed in the newer version of OpenShift (v1.1.4).
+__Note:__ There could be some errors happening regarding to token and router services. The token issue is because of the token generation latency which can be avoided by manually inserting sleeping function. The router issues is believed to be fixed in the newer version of OpenShift (v1.1.4).
     
 ## Reference
 https://github.com/openshift/origin
