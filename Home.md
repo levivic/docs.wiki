@@ -36,8 +36,9 @@ See instructions [here](https://github.com/openshift/origin/blob/master/CONTRIBU
 
 Above steps will generate OpenShift Origin executable in the directory specified in the instructions.  You are now ready to use OpenShift Origin.
 
-### Step 5: Build required Docker images
-In order for OpenShift Origin to work you must generate Docker images of core components.
+__Note:__ In order to use OpenShift Origin you must generate core OpenShift Docker images. Here we provide guidance on how to do that on RHEL 7.1. Feel free to adapt it to your environment.
+
+### Optional: Build required Docker images
 
 1. Build base RHEL image - see [details](http://containerz.blogspot.ca/2015/03/creating-base-images.html#more)
 
@@ -365,7 +366,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
     make release
     ```
 
-5. Build OpenShift [origin-metrics](https://github.com/openshift/origin-metrics) images for Auto-scaling
+5. If you intend to use Auto-scaling feature of OpenShift Origin then OpenShift [origin-metrics](https://github.com/openshift/origin-metrics) images are required to be built:
   1. Git clone origin-metrics in a directory of your choosing: git clone https://github.com/openshift/origin-metrics.git
 
   2. Create [wildfly](https://hub.docker.com/r/jboss/wildfly/) images required by origin-metrics. You will also need to build dependent Docker images for wildfly
@@ -379,17 +380,17 @@ In order for OpenShift Origin to work you must generate Docker images of core co
 e) Run hack/build-images.sh to create origin-metrics images
 
   
-### Step 6: Run Unit tests
+### Optional: Run Unit tests
 
     TEST_KUBE=1 hack/test-go.sh
 
 Note: there is one failing test case regarding the oidc token, but this is not specific to s390x. 
 
-### Step 7: Run Integration tests
+### Optional: Run Integration tests
 
     hack/test-integration.sh
 
-Note: there could be some errors happening regarding to token and router services. The token issue is because of the token generation latency, which can be avoided by manually inserting sleeping function. The router issues is believed to be fixed in the newer version of OpenShift (v1.1.4).
+Note: there could be some errors happening regarding to token and router services. The token issue is because of the token generation latency which can be avoided by manually inserting sleeping function. The router issues is believed to be fixed in the newer version of OpenShift (v1.1.4).
     
 ## Reference
 https://github.com/openshift/origin
