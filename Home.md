@@ -358,14 +358,13 @@ In order for OpenShift Origin to work you must generate Docker images of core co
 
 3. Copy your pre-built go folder in to $GOPATH/src/github.com/openshift/origin/images/release
 
-4. Build images and release
-
-  Note that if you want to build your own release, you have to git commit all changes back to your git server so that no dirty version remains
-
+4. Build images and release. Note that if you want to build your own release, you have to git commit all changes back to your git server so that no dirty version remains
+    ```
     cd $GOPATH/src/github.com/openshift/origin/
     hack/build-base-images.sh
     make release
-  
+    ```
+
 5. Build OpenShift [origin-metrics](https://github.com/openshift/origin-metrics) images for Auto-scaling
   1. Git clone origin-metrics in a directory of your choosing: git clone https://github.com/openshift/origin-metrics.git
 
@@ -374,9 +373,9 @@ In order for OpenShift Origin to work you must generate Docker images of core co
   3. Modify Cassandra Dockerfile to include Linux on Z system changes. You will need to integrate Cassandra changes as per [Apache Cassandra 2.2.3](https://github.com/linux-on-ibm-z/docs/wiki/Building-Apache-Cassandra-2.2.3)
 
   4. Modify Heapster Dockerfile to include Linux on Z system changes. Add the following line after 'git checkout $HEAPSTER_COMMIT &&':
-
-    cp ./Godeps/_workspace/src/github.com/boltdb/bolt/bolt_amd64.go ./Godeps/_workspace/src/github.com/boltdb/bolt/bolt_s390x.go && \
-
+    ```
+    cp ./Godeps/_workspace/src/github.com/boltdb/bolt/bolt_amd64.go ./Godeps/_workspace/src/github.com/boltdb/bolt/bolt_s390x.go
+    ```
 e) Run hack/build-images.sh to create origin-metrics images
 
   
