@@ -43,7 +43,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
 
 2. Modify dockerfiles and scripts, assuming your current working directory is _$GOPATH/src/github.com/openshift/origin/_
   1. The scripts need to be modified: 
-    * `hack/build-images.sh`, adding s390x support
+    * `hack/build-images.sh`, add s390x support.
         ```diff
         @@ -23,7 +23,7 @@ cd "${OS_ROOT}"
          
@@ -64,7 +64,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
            echo "Building images from release tars for commit ${OS_RELEASE_COMMIT}:"
            echo " primary: $(basename ${OS_PRIMARY_RELEASE_TAR})"
         ```
-    * `hack/common.sh`, 
+    * `hack/common.sh`, change some variables and add s390x support.
         ```diff
         @@ -18,7 +18,8 @@ readonly OS_ROOT=$(
          readonly OS_OUTPUT_SUBPATH="${OS_OUTPUT_SUBPATH:-_output/local}"
@@ -147,7 +147,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
                    echo "++ ERROR: No release type defined for $platform"
                  fi
         ```
-    * `hack/extract-release.sh`, 
+    * `hack/extract-release.sh`, add s390x support.
         ```diff
         @@ -17,9 +17,9 @@ cd "${OS_ROOT}"
          # TODO: support different OS's?
@@ -162,7 +162,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
         +tar mxzf "${OS_CLIENT_RELEASE_TAR}" --strip-components=1 -C "${OS_OUTPUT_BINPATH}/linux/s390x"
         +tar mxzf "${OS_IMAGE_RELEASE_TAR}" --strip-components=1 -C "${OS_OUTPUT_BINPATH}/linux/s390x"
         ```
-    * `images/router/haproxy/reload-haproxy`,
+    * `images/router/haproxy/reload-haproxy`, switch to `/usr/local/sbin/haproxy` for the customized haproxy installation.
         ```diff
         @@ -15,7 +15,9 @@ if [ -f $pid_file ]; then
          fi
@@ -177,7 +177,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
         +  /usr/local/sbin/haproxy -f $config_file -p $pid_file
          fi
         ```
-    * `images/router/haproxy/conf/haproxy-config.template`,
+    * `images/router/haproxy/conf/haproxy-config.template`.
         ```diff
         @@ -39,9 +39,11 @@ defaults
            timeout tunnel 1h
@@ -195,7 +195,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
              # Health check monitoring uri.
         ```
   2. The docker files need to be changed: 
-    * `images/base/Dockerfile`,
+    * `images/base/Dockerfile`, all images should be based on our rhel7 base, so package installation should follow the rhel flavor, e.g., `yum install`.
         ```diff
         @@ -4,14 +4,7 @@
          #
@@ -215,10 +215,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
         +RUN yum install -y which git tar wget socat hostname sysvinit-tools util-linux ethtool bsdtar && \
              yum clean all
         ```
-    * `images/base/Dockerfile`,
-        ```diff
-        ```
-    * `images/builder/docker/custom-docker-builder/Dockerfile`,
+    * `images/builder/docker/custom-docker-builder/Dockerfile`, add scripts for docker installation on s390x.
         ```diff
         @@ -16,7 +16,13 @@
          #
@@ -236,7 +233,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
          ADD ./build.sh /tmp/build.sh
          CMD ["/tmp/build.sh"]
         ```
-    * `images/node/Dockerfile`,
+    * `images/node/Dockerfile`, add scripts for openvswitch installation on s390x.
         ```diff
         @@ -13,8 +13,15 @@ MAINTAINER Devan Goodwin <dgoodwin@redhat.com>
          # We need to install openvswitch for the client portions, the daemons are expected
@@ -257,7 +254,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
              binutils xz kmod-libs kmod sysvinit-tools device-mapper-libs dbus \
              && yum clean all
         ```
-    * `images/openvswitch/Dockerfile`,
+    * `images/openvswitch/Dockerfile`, add scripts for openvswitch installation on s390x.
         ```diff
         @@ -4,18 +4,16 @@
          # The standard name for this image is openshift/openvswitch
@@ -286,7 +283,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
          ADD  scripts/* /usr/local/bin/
          RUN chmod +x /usr/local/bin/*
         ```
-    * `images/release/Dockerfile`,
+    * `images/release/Dockerfile`, add scripts for go installation on s390x. Note that we copy the compiled go directory to the image directly. 
         ```diff
         @@ -6,8 +6,12 @@
          #
@@ -312,7 +309,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
          
          # Allows building Origin sources mounted using volume
         ```
-    * `images/router/haproxy-base/Dockerfile`,
+    * `images/router/haproxy-base/Dockerfile`, add scripts for haproxy installation on s390x.
         ```diff
         @@ -11,9 +11,28 @@ FROM openshift/origin-base
          #       this is temporary and should be removed when the container is switch to an empty-dir
@@ -346,7 +343,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
              yum clean all
 
         ```
-    * `images/router/haproxy/Dockerfile`,
+    * `images/router/haproxy/Dockerfile`.
         ```diff
         @@ -17,7 +17,7 @@ ADD bin/openshift /usr/bin/openshift
          #
