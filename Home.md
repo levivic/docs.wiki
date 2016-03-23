@@ -319,7 +319,16 @@ In order for OpenShift Origin to work you must generate Docker images of core co
          #       with gid support.
          #
         -RUN yum -y install haproxy && \
-        +RUN yum install --nogpgcheck -y git java-1.8.0-openjdk gcc-c++ tar openssl openssl-devel pcre pcre-devel make
+        +RUN yum install --nogpgcheck -y \
+        +        git \
+        +        java-1.8.0-openjdk \
+        +        gcc-c++ \
+        +        tar \
+        +        openssl \
+        +        openssl-devel \
+        +        pcre \
+        +        pcre-devel \
+        +        make
         +RUN yum clean all
         +
         +# Clone the source code of HAProxy from github
@@ -335,6 +344,7 @@ In order for OpenShift Origin to work you must generate Docker images of core co
              touch /var/lib/haproxy/conf/{{os_http_be,os_edge_http_be,os_tcp_be,os_sni_passthrough,os_reencrypt,os_edge_http_expose,os_edge_http_redirect}.map,haproxy.config} && \
              chmod -R 777 /var && \
              yum clean all
+
         ```
     * `images/router/haproxy/Dockerfile`,
         ```diff
@@ -348,16 +358,6 @@ In order for OpenShift Origin to work you must generate Docker images of core co
          
          EXPOSE 80
         ```
-
-
-
-    $GOPATH/src/github.com/openshift/origin/images/base/Dockerfile
-    $GOPATH/src/github.com/openshift/origin/images/builder/docker/custom-docker-builder/Dockerfile
-    $GOPATH/src/github.com/openshift/origin/images/node/Dockerfile
-    $GOPATH/src/github.com/openshift/origin/images/openvswitch/Dockerfile
-    $GOPATH/src/github.com/openshift/origin/images/release/Dockerfile
-    $GOPATH/src/github.com/openshift/origin/images/router/haproxy-base/Dockerfile
-    $GOPATH/src/github.com/openshift/origin/images/router/haproxy/Dockerfile
 
 3. Copy your pre-built go folder in to $GOPATH/src/github.com/openshift/origin/images/release
 
