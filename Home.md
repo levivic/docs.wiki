@@ -42,7 +42,7 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
 
 1. Build base RHEL image - see [details](http://containerz.blogspot.ca/2015/03/creating-base-images.html#more)
 
-2. Modify dockerfiles and scripts, assuming your current working directory is _$GOPATH/src/github.com/openshift/origin/_
+2. Modify dockerfiles and scripts, assuming your current working directory is `$GOPATH/src/github.com/openshift/origin/`
   1. The scripts need to be modified: 
     * `hack/build-images.sh`, add s390x support.
         ```diff
