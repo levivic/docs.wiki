@@ -357,7 +357,7 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
          EXPOSE 80
         ```
 
-3. Copy your pre-built go folder in to $GOPATH/src/github.com/openshift/origin/images/release
+3. Copy your pre-built go folder in to `$GOPATH/src/github.com/openshift/origin/images/release`
 
 4. Build images and release. Note that if you want to build your own release, you have to git commit all changes back to your git server so that no dirty version remains
     ```
@@ -367,7 +367,7 @@ __Note:__ In order to use OpenShift Origin you must generate core OpenShift Dock
     ```
 
 5. If you intend to use Auto-scaling feature of OpenShift Origin then OpenShift [origin-metrics](https://github.com/openshift/origin-metrics) images are required to be built:
-  1. Git clone origin-metrics in a directory of your choosing: git clone https://github.com/openshift/origin-metrics.git
+  1. Git clone origin-metrics in a directory of your choosing: `git clone https://github.com/openshift/origin-metrics.git`
 
   2. Create [wildfly](https://hub.docker.com/r/jboss/wildfly/) images required by origin-metrics. You will also need to build dependent Docker images for wildfly
 
